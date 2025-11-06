@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Ant Colony Optimization Simulation</title>
+  <style>
+    body { font-family: Arial; text-align: center; background: #111; color: #fff; }
+    canvas { background: #222; margin-top: 20px; border: 1px solid #555; }
+    #info { margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <h1>Ant Colony Optimization Simulation</h1>
+  <p>Ants find the shortest path between two cities using pheromones.</p>
+  <canvas id="sim" width="600" height="400"></canvas>
+  <div id="info"></div>
+
+<script>
+const canvas = document.getElementById("sim");
+const ctx = canvas.getContext("2d");
+
+const start = {x:100,y:200};
+const end   = {x:500,y:200};
+
+let pheromones = [];
+let ants = [];
+
+function reset() {
+  pheromones = [];
+  ants = [];
+  for(let i=0;i<100;i++){
+    ants.push({
+      x:start.x,
+      y:start.y,
+      path:[],
+      reached:false
+    });
+  }
+}
+
+function update() {
+  ctx.clearRect(0,0,600,400);
+  
+  // Draw Start/End
+  ctx.fillStyle = "lime"; ctx.beginPath(); ctx.arc(start.x,start.y,10,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle = "red";  ctx.beginPath(); ctx.arc(end.x,end.y,10,0,Math.PI*2); ctx.fill();
+
+  // Draw pheromones
+  for(let p of pheromones){
+    ctx.fillStyle="rgba(0,255,255,"+p.strength+")";
+    ctx.fillRect(p.x-2,p.y-2,4,4);
+    p.strength*=0.98;
+  }
+
+  // Move ants
+  ants.forEach(a=>{
+    if(a.reached) return;
+    let angle = Math.atan2(end.y-a.y,end.x-a.x) + (Math.random()-0.5)*0.8;
+    a.x += Math.cos(angle)*2;
+    a.y += Math.sin(angle)*2;
+    a.path.push({x:a.x,y:a.y});
+    if(Math.hypot(a.x-end.x,a.y-end.y)<10){
+      a.reached=true;
+      a.path.forEach(pt=> pheromones.push({x:pt.x,y:pt.y,strength:0.3}));
+    }
+  });
+
+  requestAnimationFrame(update);
+}
+
+reset();
+update();
+</script>
+</body>
+</html>
